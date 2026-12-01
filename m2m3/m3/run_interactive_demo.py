@@ -251,89 +251,371 @@ def predict(image, tweet):
     return comparison, gated_scores, gate_html
 
 
+
+from html import escape
+from time import perf_counter
+from collections import Counter
+
+
+CSS = """
+body, .gradio-container {
+    background: linear-gradient(135deg,#e5f1fa,#e2f3f4,#f4f8fc) !important;
+}
+.gradio-container {
+    width: 100% !important;
+    max-width: none !important;
+    --body-text-color: #17324d;
+    --body-background-fill: #edf5fa;
+    --block-background-fill: transparent;
+}
+#cf-dashboard {
+    width: min(1380px, 96%) !important;
+    max-width: 1380px !important;
+    margin: 20px auto !important;
+    gap: 20px !important;
+}
+.hero-panel {
+    padding: 32px;
+    border-radius: 28px;
+    background: linear-gradient(125deg,#0b2a4a,#1769aa,#16a6b6);
+    box-shadow: 0 16px 38px #17324d20;
+}
+.hero-panel * {
+    color: white !important;
+}
+.hero-panel h1 {
+    font-size: clamp(32px,4vw,54px) !important;
+    margin: 10px 0 !important;
+    letter-spacing: -1.5px;
+}
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+.glass-panel {
+    padding: 24px !important;
+    border-radius: 28px !important;
+    background: rgba(255,255,255,.82) !important;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid white !important;
+    box-shadow: 0 12px 36px #17324d0d;
+    gap: 16px !important;
+}
+.glass-panel .form,
+.glass-panel .group {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    gap: 12px !important;
+}
+.glass-panel h2 {
+    color: #0b2a4a !important;
+    font-size: 21px !important;
+}
+.kpi-grid, .model-grid {
+    display: grid;
+    gap: 14px;
+}
+.kpi-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.model-grid {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+}
+.metric, .model-card {
+    background: rgba(255,255,255,.86);
+    border: 1px solid #d8e6ef;
+    border-radius: 22px;
+    padding: 20px;
+    color: #17324d;
+    overflow-wrap: anywhere;
+}
+.metric strong {
+    display: block;
+    font-size: 30px;
+    color: #1769aa;
+    margin-bottom: 5px;
+}
+.model-card h3 {
+    color: #17324d !important;
+    font-size: 14px !important;
+}
+.model-card strong {
+    display: block;
+    font-size: 18px;
+    margin: 12px 0;
+}
+.model-card.learned {
+    background: #e6f5f5;
+    border: 1px solid #16a6b6;
+}
+#cf-inputs, #cf-results, #cf-actions {
+    display: grid !important;
+    gap: 18px !important;
+}
+#cf-inputs, #cf-results {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+#cf-actions {
+    grid-template-columns: 3fr 1fr;
+}
+#cf-inputs > *, #cf-results > *, #cf-actions > * {
+    min-width: 0 !important;
+    width: 100% !important;
+}
+.cf-field {
+    border-radius: 22px !important;
+    background: #ffffff !important;
+    border: 1px solid #dbe7ef !important;
+    overflow: hidden;
+}
+#run-inference, #reset-inference,
+#run-inference button, #reset-inference button {
+    border-radius: 999px !important;
+    min-height: 52px !important;
+    font-weight: 700 !important;
+    transition: transform .18s, box-shadow .18s;
+}
+#run-inference, #run-inference button {
+    background: linear-gradient(110deg,#0b2a4a,#1769aa,#16a6b6) !important;
+    color: white !important;
+    border: 0 !important;
+}
+#reset-inference, #reset-inference button {
+    background: #f1f7fb !important;
+    color: #17324d !important;
+    border: 1px solid #c9deeb !important;
+}
+#run-inference:hover, #reset-inference:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px #17324d18;
+}
+.score-track {
+    height: 12px;
+    background: #e5edf4;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 16px;
+}
+.score-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#1769aa,#16a6b6);
+}
+.score-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+.status-line {
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: #e8f3fa;
+    color: #17324d;
+}
+@media(max-width:1050px) {
+    .model-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+@media(max-width:700px) {
+    #cf-dashboard {width: 96% !important;}
+    .hero-panel, .glass-panel {padding: 18px !important;}
+    .kpi-grid {grid-template-columns: repeat(2,minmax(0,1fr));}
+    .model-grid, #cf-inputs, #cf-results, #cf-actions {
+        grid-template-columns: 1fr !important;
+    }
+}
+"""
+
+EMPTY = '<div class="status-line">Awaiting inference.</div>'
+
+def dashboard_predict(image, tweet):
+    started = perf_counter()
+
+    comparison, scores, gate_html = predict(image, tweet)
+
+    elapsed = (perf_counter() - started) * 1000
+
+    cards = []
+
+    for model, label, score, gate in comparison:
+        style = "model-card learned" if model == DISPLAY["gated"] else "model-card"
+
+        cards.append(f"""
+        <div class="{style}">
+            <h3>{escape(model)}</h3>
+            <strong>{escape(label)}</strong>
+            <p>Top score: {float(score):.1%}</p>
+            <small>Image gate: {escape(gate)}</small>
+        </div>
+        """)
+
+    cards_html = '<div class="model-grid">' + "".join(cards) + '</div>'
+
+    bars = []
+
+    for label, value in sorted(scores.items(), key=lambda x: -x[1]):
+        bars.append(f"""
+        <div class="score-label">
+            <span>{escape(label)}</span>
+            <b>{value:.1%}</b>
+        </div>
+        <div class="score-track">
+            <div class="score-fill" style="width:{100*value:.4f}%"></div>
+        </div>
+        """)
+
+    scores_html = "".join(bars)
+
+    gate_html = gate_html.replace("#4779C0", "#1769aa")
+    gate_html = gate_html.replace("#D4A65E", "#16a6b6")
+
+    counts = Counter(row[1] for row in comparison)
+    agreement = max(counts.values())
+
+    unimodal_agreement = (
+        "Agree" if comparison[0][1] == comparison[1][1]
+        else "Disagree"
+    )
+
+    status = f"""
+    <div class="status-line">
+        <b>Inference complete</b> |
+        Backend time: {elapsed:.1f} ms |
+        Largest agreement: {agreement}/5 models |
+        Unimodal predictions: {unimodal_agreement}
+    </div>
+    """
+
+    return cards_html, scores_html, gate_html, status
+
+
+
+WAIT_MODELS = '<div class="model-grid">' + "".join(
+    f'<div class="model-card{" learned" if name == "gated" else ""}">'
+    f'<h3>{escape(DISPLAY[name])}</h3>'
+    '<strong>Awaiting inference</strong>'
+    '<small>No prediction yet</small></div>'
+    for name in MODELS
+) + '</div>'
+
+WAIT_SCORES = "".join(
+    f'<div class="score-label"><span>{escape(class_name(i))}</span>'
+    '<span>--</span></div><div class="score-track"></div>'
+    for i in range(exp.NUM_CLASSES)
+)
+
+WAIT_GATE = """
+<div class="score-label"><b>Image</b><b>Text</b></div>
+<div class="score-track"></div>
+<p>Run inference to inspect modality coefficients.</p>
+"""
+
 with gr.Blocks(
-    title="Group Goat | CrisisMMD Multimodal Demo",
-    theme=gr.themes.Soft(),
+    title="CrisisFusion | Group Goat",
+    theme=gr.themes.Soft(
+        primary_hue="blue",
+        secondary_hue="cyan"
+    ),
+    css=CSS,
+    fill_width=True
 ) as demo:
 
-    gr.Markdown(
-        """
-        # Humanitarian Multimodal Classification
-        **CO3133 Deep Learning — Group Goat**
+    with gr.Column(elem_id="cf-dashboard"):
 
-        Compare five frozen-encoder classification models
-        using an image and accompanying tweet.
+        gr.HTML("""
+        <div class="hero-panel">
+            <div class="eyebrow">CO3133 / GROUP GOAT</div>
+            <h1>CrisisFusion.</h1>
+            <p>Multimodal Humanitarian Research Dashboard</p>
+            <p>ResNet-18 + DistilBERT | Seed 42</p>
+        </div>
+        """)
 
-        **Architecture:** ResNet-18 + DistilBERT<br>
-        **Protocol:** Custom filtered CrisisMMD, seed 42<br>
-        **Purpose:** Educational research demonstration
-        """
-    )
+        gr.HTML("""
+        <div class="kpi-grid">
+            <div class="metric"><strong>5</strong>Model variants</div>
+            <div class="metric"><strong>7,938</strong>Dataset pairs</div>
+            <div class="metric"><strong>79.86%</strong>Learned gate test Macro-F1</div>
+            <div class="metric"><strong>3</strong>Experimental seeds</div>
+        </div>
+        """)
 
-    with gr.Row():
-        image_input = gr.Image(
-            type="pil",
-            image_mode="RGB",
-            label="Upload an image",
-        )
+        with gr.Column(elem_classes=["glass-panel"]):
+            gr.Markdown("## 01. Input modalities")
 
-        tweet_input = gr.Textbox(
-            label="Tweet text",
-            lines=7,
-            placeholder=(
-                "Enter text describing the image "
-                "or a humanitarian event..."
-            ),
-        )
+            with gr.Row(elem_id="cf-inputs"):
+                with gr.Column(min_width=0):
+                    image_input = gr.Image(
+                        type="pil", image_mode="RGB",
+                        label="Image modality", height=280,
+                        elem_classes=["cf-field"]
+                    )
+                with gr.Column(min_width=0):
+                    tweet_input = gr.Textbox(
+                        label="Text modality", lines=10,
+                        placeholder="Enter a humanitarian event description...",
+                        elem_classes=["cf-field"]
+                    )
 
-    run_button = gr.Button(
-        "Classify Image + Tweet",
-        variant="primary",
-    )
+            with gr.Row(elem_id="cf-actions"):
+                run_button = gr.Button(
+                    "Run inference",
+                    variant="primary",
+                    elem_id="run-inference"
+                )
+                reset_button = gr.Button(
+                    "Reset",
+                    elem_id="reset-inference"
+                )
 
-    comparison_output = gr.Dataframe(
-        headers=[
-            "Model",
-            "Predicted class",
-            "Top softmax score",
-            "Image gate",
-        ],
-        datatype=["str", "str", "str", "str"],
-        interactive=False,
-        label="Model Comparison — Seed 42",
-    )
+            status_output = gr.HTML(value=EMPTY)
 
-    with gr.Row():
-        probability_output = gr.Label(
-            label="Learned Gate — Class Scores",
-            num_top_classes=5,
-        )
+        with gr.Column(elem_classes=["glass-panel"]):
+            gr.Markdown("## 02. Model comparison")
+            model_output = gr.HTML(value=WAIT_MODELS)
 
-        gate_output = gr.HTML(
-            label="Gate Visualization",
-        )
+        with gr.Row(elem_id="cf-results"):
+            with gr.Column(elem_classes=["glass-panel"], min_width=0):
+                gr.Markdown("## 03. Learned gate class scores")
+                probability_output = gr.HTML(value=WAIT_SCORES)
 
-    gr.Markdown(
-        """
-        **Interpretation notes**
+            with gr.Column(elem_classes=["glass-panel"], min_width=0):
+                gr.Markdown("## 04. Modality weighting")
+                gate_output = gr.HTML(value=WAIT_GATE)
 
-        - Softmax scores are not calibrated probabilities.
-        - Gate coefficients describe fusion behavior,
-          not causal feature importance.
-        - Outputs are predictions, not verified disaster reports.
-        - The demo runs locally and does not retrain models.
-        """
-    )
+        with gr.Accordion("Scientific interpretation and limitations", open=False):
+            gr.Markdown("""
+- Softmax scores are not calibrated probabilities.
+- Gate coefficients are not causal feature importance.
+- Model agreement does not establish correctness.
+- Backend timing is not a controlled latency benchmark.
+- Demo uses seed 42; research KPIs summarize three seeds.
+- Educational demonstration, not verified disaster reports.
+- No retraining occurs.
+            """)
 
     run_button.click(
-        fn=predict,
+        fn=dashboard_predict,
         inputs=[image_input, tweet_input],
         outputs=[
-            comparison_output,
-            probability_output,
-            gate_output,
-        ],
+            model_output, probability_output,
+            gate_output, status_output
+        ]
     )
+
+    reset_button.click(
+        fn=lambda: (None, "", WAIT_MODELS, WAIT_SCORES, WAIT_GATE, EMPTY),
+        inputs=[],
+        outputs=[
+            image_input, tweet_input,
+            model_output, probability_output,
+            gate_output, status_output
+        ]
+    )
+
 
 demo.queue(default_concurrency_limit=1)
 
