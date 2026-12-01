@@ -1,75 +1,93 @@
 # Assignment 3 AI Usage Disclosure
 
-Group Goat - CO3133, Semester 261. Recorded 4 November 2026. Scope: M1 only.
+Group Goat - CO3133, Semester 261. Consolidated 1 December 2026.
 
-## Observed use
+This record covers M1, M2, M3, the 1 December document-finalization session and additional M3 demo/presentation/publication assistance. The milestone tables preserve the scope and evidence available at each stage. Exact historical underlying AI model/build identifiers are not independently verified; no specific GPT version or additional AI provider is inferred.
 
-| Handbook Section 5.2 field | Evidence-based record |
+Saved M2/M3 results and public-review materials are present in the supplied files and available project context. Earlier publication records describe earlier GitHub/Pages checks, not a new deployment of this finalization package. On 1 December 2026, anonymous HTTP access and public metadata were checked for the [M3 video](https://youtu.be/C8MewWBrFtY): title `CO3133-Semester-261 - Group Goat - Assignment 3`, duration 22m32s, non-private/non-unlisted metadata and playability status OK. These checks did not review the full video content or all-member participation. The existing Assignment 3 Pages URL also returned HTTP 200; this does not establish deployment of the new review package. Hosted Gradio deployment, completed student final review, instructor approval and LMS submission are not established by this disclosure.
+
+## M1 historical record - 4 November 2026
+
+| Handbook Section 5.2 field | M1 record |
 |---|---|
-| Tool name and version/model | **ChatGPT Work with the Codex assistant** in this conversation. No independently verified underlying model/build identifier is available; no specific GPT version or separate IDE/CLI/Copilot use is asserted. |
-| Member who used it | **Nguyễn Huỳnh Nam Quốc (2453089)**, confirmed by the requester during proposal preparation. Other members' AI use is not attested here. |
-| Time or stage | 4 November 2026: M1 dataset research, validation/remediation assistance, proposal preparation and publication maintenance. |
-| Purpose | Source/handbook inspection, audit and split scripts, evidence interpretation, English drafting, document rendering, GitHub/Pages maintenance and checks. No model training or inference experiment. |
-| Affected work | M1 proposal DOCX/PDF; dataset provenance, EDA and split records; validation/replay scripts; README; A3 page; landing-page A3 entries; this disclosure and publication checklist. |
-| Representative prompt | See [representative prompt summaries](https://github.com/volethanhtrieu/DL_Assignment-03/blob/main/docs/m1/PROMPT_LOG.md). These summarize actual requests; they are not a fabricated verbatim transcript. |
-| Editing and verification | The assistant executed the earlier data checks and document checks, reviewed source records, rendered proposal pages and checked counts/hashes. Publication-specific tests and remote outcomes are recorded in [PUBLICATION_CHECKLIST.md](https://github.com/volethanhtrieu/DL_Assignment-03/blob/main/docs/m1/PUBLICATION_CHECKLIST.md). A prepared file, commit or passing local check is not evidence of successful deployment. |
-| Member responsible for final verification | **Nguyễn Huỳnh Nam Quốc**, Assignment 3 lead. Completed independent student review/understanding is **not attested** by the assistant. No student signature or approval is generated. |
-| Verification sources | Handbook Part I, Sections 7.6 and 24-32; pinned QCRI and mirror sources; immutable source/manifest hashes; existing validation/remediation reports; original papers and official encoder documentation linked in the proposal and [DATASET.md](https://github.com/volethanhtrieu/DL_Assignment-03/blob/main/docs/m1/DATASET.md). |
+| Tool name and version/model if known | ChatGPT Work with the Codex assistant, as identified in the retained M1 disclosure. The exact underlying model/build is not independently verified. Separate IDE/CLI/Copilot use is not asserted. |
+| Member who used it | Nguyễn Huỳnh Nam Quốc (2453089), identified in the retained M1 prompt log and disclosure. Other members' AI use is not attested by this record. |
+| Time or development stage | 4 November 2026: M1 dataset research, validation/remediation, proposal preparation and publication maintenance. |
+| Purpose | Assistance with handbook/source inspection, audit and split scripts, evidence interpretation, English drafting, document rendering, and GitHub/Pages maintenance checks. The M1 activity did not include model training or inference experiments. |
+| Affected assignment sections | M1 proposal DOCX/PDF; dataset provenance, EDA and split records; validation/replay scripts; README; Assignment 3 webpage and A3-specific landing-page entries; disclosure and publication checklist. |
+| Representative prompt example or prompt-log link | [Retained M1 prompt summaries](https://github.com/volethanhtrieu/DL_Assignment-03/blob/main/docs/m1/PROMPT_LOG.md): research feasible multimodal datasets, audit CrisisMMD pairs and leakage, preserve originals during remediation, prepare the M1 proposal, and publish only supported M1 materials. These are request summaries, not a verbatim transcript. |
+| How AI output was edited and verified | The retained M1 record reports assistant-run data/document checks, source inspection, proposal-page rendering and count/hash checks. The [publication checklist](https://github.com/volethanhtrieu/DL_Assignment-03/blob/main/docs/m1/PUBLICATION_CHECKLIST.md) distinguishes preparation checks from later manual publication. These are historical recorded checks; this finalization does not repeat the original media audit or certify independent student review. |
+| Member responsible for final verification | Nguyễn Huỳnh Nam Quốc (2453089), Assignment 3 lead. Responsibility is identified; completed independent student comprehension, signature or approval is not attested by the assistant. |
+| Sources used for verification | CO3133 Handbook Sections 5, 7.6 and 24-32; `A3-M1/DATASET_LOCK.json`; pinned source/manifest hashes and retained validation/remediation records; [dataset documentation](https://github.com/volethanhtrieu/DL_Assignment-03/blob/main/docs/m1/DATASET.md), its original papers and official encoder references; M1 prompt/publication logs. |
 
-## What the evidence establishes
+The retained M1 audit decoded 8,079 source pairs and retained 7,938 (6,001 train / 986 dev / 951 test), excluding 7 annotation discrepancies, 9 placeholders and 125 lower-priority duplicate/leakage records. These are dataset measurements. The original agreed-label archive returned HTTP 403 during that audit; equivalence remains unproved and human labels were not silently changed.
 
-The earlier audit decoded 8,079 source pairs; remediation retained 7,938 (6,001/986/951). It quarantined 7 annotation discrepancies and 9 placeholder records, and filtered 125 lower-priority duplicate/leakage-related records. These are dataset measurements, not model scores. The original agreed-label archive was unavailable (HTTP 403); equivalence is unproved. Human labels were not silently changed.
+At the time of the M1 record, M2/M3 training, metrics, checkpoints, slides and video had not been completed. That historical scope does not describe the current overall assignment. The proposal's earlier tool-identification correction and PDF regeneration are recorded historical actions, not new edits in this package. The group-reported dataset-approval waiver is not formal approval evidence.
 
-The proposal correction changes only its tool-identification disclosure cell to describe ChatGPT Work/Codex. All other paragraph/cell text, embedded EDA bytes and reference links are preserved. The PDF is regenerated from that corrected DOCX.
+## M2 historical record - 17 November 2026
 
-## Limits and responsibilities
-
-M2/M3 encoder training, fusion experiments, ablations, model metrics, checkpoints, slides and video are **planned, not completed**. The prior repository disclosure was a planning template; its prospective file/model names and blanket student-verification statement are not treated as evidence of executed work.
-
-The group reports that prior dataset approval was waived for this group. No formal approval status is claimed. Students retain responsibility for understanding, correcting and verifying submitted material. LMS submission and completed student review are not asserted by this log. No additional AI providers or model versions are inferred from templates.
-
----
-
-## M2 supplement — executed 17 November 2026 (development only)
-
-This section adds *executed* M2 work to the historical M1 disclosure above. It does not retroactively change M1 claims.
-
-| Mandatory field (Handbook Section 5.2) | M2 record |
+| Handbook Section 5.2 field | M2 record |
 |---|---|
-| AI tool and model/version | ChatGPT Work/Codex assistance during implementation planning and report preparation. The exact underlying model/build was not independently verified. No additional AI provider is inferred. |
-| Member using the tool | Nguyễn Huỳnh Nam Quốc (2453089), the Assignment 3 academic contributor (100%; the two other A3 members 0%). |
-| Date and stage | 17 November 2026, A3 M2 dataset feature extraction, model training supervision, result checks and scientific report drafting/publication preparation. |
-| Purpose | Assist with code generation/review, methodological consistency checks, result aggregation, plotting and LaTeX scientific writing. |
-| Sections/files affected | `m2m3/` experimental source, M2 Colab notebook, `docs/m2/CO3133_Assignment 3_M2_Report.tex`/`.pdf`, summaries, publication records and A3 page text. |
-| Representative prompts | Set up the locked dataset and GPU run, check nine M2 development runs, evaluate the results evidence, write a scientific M2 report in LaTeX, display colored graphs/matrix while preserving a conventional paper layout, and publish M2 without altering M1. Summaries, not fabricated verbatim transcripts. |
-| Editing and verification performed | Student ran the real frozen encoders and 9 training runs on a Colab Tesla T4. Saved predictions, checkpoint/run JSON data, locked metadata and aggregate tables were inspected and recalculated. Reproduction from raw media is possible with published scripts but is not independently claimed for the current publication. |
-| Final responsible student/verifier | Nguyễn Huỳnh Nam Quốc. Independent final student comprehension, LMS submission and instructor approval are student responsibilities; they are not certified by the assistant. |
-| Verification sources | M1 `DATASET_LOCK.json`/dataset documentation; pinned QCRI and third-party mirror references; `artifacts/m2/experiments/primary/` (nine run JSONs, predictions, trained-head checkpoints), `results/m2_dev/`, `artifacts/m2/feature_metadata.json`, and the CO3133 handbook. |
+| Tool name and version/model if known | ChatGPT Work/Codex assistance, as recorded for M2 implementation and report preparation. Exact underlying model/build is not independently verified. |
+| Member who used it | Nguyễn Huỳnh Nam Quốc (2453089). The retained contribution record assigns Assignment 3 academic work 100% to this member and 0% to each of the other two members; this is not a new attestation of other members' AI use. |
+| Time or development stage | 17 November 2026: M2 dataset feature extraction, model-training supervision, result checking and scientific report/publication preparation. |
+| Purpose | Code generation/review, methodological consistency checks, result aggregation, plotting and LaTeX scientific-writing assistance. |
+| Affected assignment sections | `m2m3/experiment.py`, `m2m3/CO3133_A3_M2_GPU_Execution.ipynb` and related implementation; M2 development summaries; `docs/m2/CO3133_Assignment 3_M2_Report.tex` and PDF; publication records and Assignment 3 webpage. |
+| Representative prompt example or prompt-log link | Retained request summaries: set up the locked dataset/GPU workflow; inspect nine M2 development runs; check stored results; prepare an English LaTeX report with graphs and a confusion matrix; publish M2 while preserving M1. These summaries are not verbatim prompts. |
+| How AI output was edited and verified | The M2 record reports student execution of frozen encoders and nine training runs on a Colab Tesla T4, followed by inspection/recalculation of saved predictions, run/checkpoint JSON data, locked metadata and aggregates. Published evidence can be checked with `scripts/verify_m2_evidence.py`. This finalization's fresh checks are listed separately in its audit; independent reproduction of GPU training from raw media is not claimed. |
+| Member responsible for final verification | Nguyễn Huỳnh Nam Quốc (2453089). The student remains responsible for understanding and reviewing code, results, figures, references and submitted text. No instructor approval or completed LMS action is certified here. |
+| Sources used for verification | CO3133 Handbook; `A3-M1/DATASET_LOCK.json`; `docs/m1/DATASET.md`; `artifacts/m2/experiments/primary/` (nine runs, predictions and trained-head checkpoints); `artifacts/m2/feature_metadata.json`; `results/m2_dev/`; `scripts/verify_m2_evidence.py`; `docs/m2/M2_PUBLICATION_CHECKLIST.md`. |
 
-**Observed M2 outcome (development only):** image-only macro-F1 0.5746 ± 0.0068; text-only 0.6811 ± 0.0016; concatenation 0.8116 ± 0.0041, all means ± sample SD over seeds 42/43/44. No M3 improved model, ablation, or held-out test results are claimed. Original CrisisMMD agreed-label archive equivalence remains unverified. The report uses student-run measurements, not synthetic smoke metrics.
+The M2 record reports development macro-F1 mean ± sample SD over seeds 42/43/44: image 0.5746 ± 0.0068, text 0.6811 ± 0.0016 and concatenation 0.8116 ± 0.0041. M2 did not report M3 improved-fusion or held-out test results; those later results belong to M3 below. These stored observations are not synthetic smoke-test scores.
 
+## M3 record - November 2026
 
-## M3 supplement — executed November 2026
-
-| Mandatory field | M3 record |
+| Handbook Section 5.2 field | M3 record |
 |---|---|
-| Tool | OpenAI ChatGPT / ChatGPT Work assistance; exact underlying model/build for each historical interaction is not independently verified. |
-| Member | Assignment 3 lead, as identified in the M1/M2 disclosures. |
-| Stage | November 2026, M3 evaluation, ablation, qualitative analysis, report and presentation preparation. |
-| Purpose | Assistance with Python and PowerShell scripts, debugging, result interpretation, visualization, Gradio demonstration, academic writing and presentation preparation. |
-| Affected outputs | Local M3 evaluation and analysis scripts, Gradio demo, figures, report drafts, slides and publication documentation. |
-| Representative requests | Analyze gated fusion versus concatenation, inspect ablation and latency, review qualitative disagreements, prepare a checkpoint-based Gradio demo, and draft the M3 report and presentation. These are summaries, not verbatim transcripts. |
-| Verification | The student executed the local scripts, checked saved experiment outputs, validated dataset integrity and tested checkpoint inference. Independent final academic review and publication approval remain the student's responsibility. |
+| Tool name and version/model if known | ChatGPT / ChatGPT Work assistance, as identified in the retained M3 disclosures. Exact historical underlying model/build identifiers are not independently verified; no specific GPT version is asserted. |
+| Member who used it | Nguyễn Huỳnh Nam Quốc (2453089), Assignment 3 lead and the contributor identified in the M1/M2 records. Other members' AI use is not attested here. |
+| Time or development stage | November 2026: evaluation, fusion ablation, inference benchmarking, gate/qualitative analysis, local Gradio demo, report, presentation and publication preparation. |
+| Purpose | Assistance with Python/PowerShell scripts, debugging, stored-result interpretation, metric/bootstrap checks, visualization, checkpoint-based demo structure, documentation, academic writing and presentation preparation. |
+| Affected assignment sections | Evaluation and analysis scripts under `m2m3/m3/`, including gate analysis, ablation/efficiency analysis, inference benchmarking and qualitative galleries; `m2m3/m3/run_interactive_demo.py`; M3 report, figures, slides and publication records; Assignment 3 webpage and AI disclosures. Internal raw-media galleries are not included in this public finalization package. |
+| Representative prompt example or prompt-log link | Retained request summaries: compare learned gating with concatenation/fixed gating; inspect saved metrics and bootstrap intervals; review ablation, latency and qualitative disagreements; check portability/checkpoint inference; prepare a Gradio demo, report, slides and publication files. These are summaries, not fabricated verbatim transcripts. |
+| How AI output was edited and verified | The earlier M3 record reports student execution of scripts and checks against saved experiment outputs, dataset-lock records and aggregate JSON/CSV files, including local checkpoint/demo validation. Those historical statements do not establish a fresh runtime test. This finalization cross-checks available stored evidence and documents its own checks separately; tests are claimed as passed only where retained or newly generated output supports them. No independent GPU replication, new timing run or student approval is inferred. |
+| Member responsible for final verification | Nguyễn Huỳnh Nam Quốc (2453089), Assignment 3 lead. The student must personally review and understand the final code, metrics, figures, references and report before submission. Identification of responsibility is not a signature, instructor approval or claim of completed review. |
+| Sources used for verification | CO3133 Handbook; `A3-M1/DATASET_LOCK.json`; M2 run/prediction/checkpoint files and `artifacts/m2/feature_metadata.json`; `results/m3/test/summary.json`, `per_seed_metrics.csv`, per-seed `test_metrics.json` and `paired_group_bootstrap.json`; `results/m3/development/summary_dev.csv`; `results/m3/ablation/02_ablation_summary.csv`; `results/m3/efficiency/latency_summary.csv`; M3 implementation and cited research/official documentation in the report. These paths identify existing retained evidence, not new experiments. |
 
-The reported experimental results originate from saved model outputs,
-not AI-generated synthetic scores. ChatGPT assistance does not establish
-independent replication of the original GPU experiments.
+The custom filtered CrisisMMD test benchmark reports mean macro-F1 0.6127 (image), 0.6666 (text), 0.7965 (concatenation), 0.7869 (fixed gate) and 0.7986 (learned gate). Seed-wise paired group-bootstrap intervals for learned gate versus concatenation include zero; statistical superiority or equivalence is not established. The rare class has only nine development and nine test examples. Original archive equivalence, unseen-event generalization and independent GPU reproduction remain unestablished.
 
-The internal presentation contains original crisis-related image examples
-and is not cleared for public redistribution.
+Earlier records identify Assignment 3 repository commit `26444f5` and landing commit `41d8479` on 19 November 2026. They concern historical publication and do not establish deployment of the files prepared on 1 December, a hosted demo or LMS submission. Video access/public metadata was separately checked on 1 December as described above. A separate public-safe slide variant was prepared for review using report charts and case summaries, but it is excluded from this applied package at the student's request. The pre-existing original M3 presentation PDF is retained unchanged; its public redistribution remains subject to the documented rights and privacy limits.
 
-M3 repository publication succeeded in commit `26444f5`, and the
-shared landing page was updated in commit `41d8479` on
-19 November 2026. Both GitHub Pages locations passed live HTTP
-and content verification. LMS submission and public Gradio
-deployment are not claimed.
+## Document finalization record - 1 December 2026
+
+| Handbook Section 5.2 field | Finalization record |
+|---|---|
+| Tool name and version/model if known | OpenAI Codex assistant in the Codex desktop application, with delegated assistant subtasks for report and disclosure review. No exact underlying build is independently verified or inferred for historical sessions. |
+| Member who used it | Nguyễn Huỳnh Nam Quốc (2453089), requester and Assignment 3 lead. |
+| Time or development stage | 1 December 2026: Assignment 3 document audit, disclosure consolidation, LaTeX/PDF finalization, preparation of a public slide edition and assembly of the review package. |
+| Purpose | Inspect the uploaded archive and available project context against the Handbook; correct obsolete status wording; complete all nine AI-disclosure fields; edit and compile M2 and M3 reports, prepare the public slide edition, and check PDF content, layout and links before packaging the changes for review. |
+| Affected assignment sections | Repository `AI_USAGE.md`; M2/M3 LaTeX reports and compiled PDFs; M3 public slide source and PDF; shared M3 figure assets; Assignment 3 webpage/disclosure and A3-specific shared-page cards. The package manifest lists exact changed paths. |
+| Representative prompt example or prompt-log link | Summary of the actual request: finalize only Assignment 3 from `A3_Source_For_Finalization.zip`, audit against CO3133 requirements and real evidence, compile M2/M3, preserve unrelated files/results, disclose unresolved limits, and return a package for student review and personal push. |
+| How AI output was edited and verified | The assistant retained the supplied archive/originals and compared source/disclosure statements with available project records. Fresh retained-evidence checks verified 44 M2 SHA-256 entries and nine runs/8,874 development predictions, and 63 M3 SHA-256 entries with 15 configuration/checkpoint records and five aggregate mean/SD comparisons. The M1 membership replay recovered 7,938 members (6,001/986/951) without re-decoding raw media or proving archive equivalence. Anonymous video URL/oEmbed access, title, duration and public/playability metadata were checked; the full video and all-member participation were not reviewed. The public slide edition replaces original media examples with retained public summaries. The package audit records report and slide builds, layout checks and remaining limits. These assistant checks do not establish independent GPU reproduction or completed student review. |
+| Member responsible for final verification | Nguyễn Huỳnh Nam Quốc (2453089). No student approval, signature, submission, GitHub push or instructor decision is generated by this record. |
+| Sources used for verification | Supplied `A3_Source_For_Finalization.zip`; the available CO3133 Handbook; retained Assignment 3 sources/results/provenance cited above; recovered M3 public-review source and matching prior PDF; package audit, build logs, preservation checks and file manifest; `direct_link_checks.json` and `youtube_metadata_check.json` recording the anonymous HTTP/metadata checks. Full video-content verification is not inferred from metadata. |
+
+## Additional M3 demo, presentation and publication assistance - 1 December 2026
+
+| Handbook Section 5.2 field | Additional record |
+|---|---|
+| Tool name and version/model if known | OpenAI ChatGPT (chat assistance); the assistant for this final checksum/disclosure audit identifies itself as GPT-6.2, but exact build and earlier session models are not independently verified. ONNX, ONNX Runtime, Python and Git are implementation tools, not additional generative AI providers. |
+| Member who used it | Nguyễn Huỳnh Nam Quốc (2453089), Assignment 3 lead. |
+| Time or development stage | 1 December 2026: local inference/demo and optional browser prototype, presentation preparation, YouTube embedding, and final disclosure/checksum audit. |
+| Purpose | Assistance with exporting existing frozen encoders and fusion heads to ONNX, debugging inference/export, checking browser-demo feasibility, preparing presentation narration, embedding the published video in the existing A3 page, troubleshooting Error 153, and auditing the document package. |
+| Affected assignment sections | Local demo/export prototype and commands; presentation preparation; `assignment-03/index.html` video and AI-disclosure sections; consolidated `AI_USAGE.md`, M3 report disclosure and `docs/m2/SHA256SUMS.txt` report entries. No new training, test results, original slide replacement or hosted-demo deployment is claimed. |
+| Representative prompt example or prompt-log link | Summaries of actual requests: validate original M3 checkpoints; explore a free static browser demo using ONNX; prepare a video script from demo cases; embed the A3 YouTube video directly on the existing page; resolve Error 153; retain the original slides; audit the disclosure against the Handbook and correct document hashes. |
+| How AI output was edited and verified | The student ran local commands and reported checkpoint validation of 16 development samples across five models. The supplied terminal log records an export failure involving inference tensors followed by PASS for the image and text encoder ONNX exports. Browser prototype checks were reported in the earlier session; their full artifacts are not included in this package and they are not a new benchmark or proof of browser/PyTorch equivalence. The student applied the iframe change, reproduced Error 153 when opening the file locally, then showed playback at 0:04/22:32 after serving over HTTP on localhost port 8765. Git diff showed the A3 iframe, fallback link and scoped CSS. The student must review any AI-assisted narration; the full recording and audio were not independently reviewed. The finalization audit recalculates the two changed M2 report hashes, preserving every other evidence entry, and checks the rebuilt report and package file hashes. No full evidence-verifier rerun or live Pages deployment is claimed by this package. |
+| Member responsible for final verification | Nguyễn Huỳnh Nam Quốc (2453089). Review the narrative, code and final documents and personally execute the evidence verification before submission. This entry identifies responsibility, not a completed student sign-off. |
+| Sources used for verification | CO3133 Handbook Sections 5.1-5.5; 1 December terminal export/checkpoint log, localhost playback screenshot and A3 Git diff supplied in the project conversation; retained M3 experiment and demo records; [published video](https://youtu.be/C8MewWBrFtY); original M2 evidence manifest and the revised M2 PDF/LaTeX; finalization build and checksum records. |
+
+## Responsibility and remaining limitations
+
+AI assistance does not establish the authenticity of upstream data or independent replication of the original experiments. No new training/evaluation result, model version, prompt transcript, approval, signature or submission status is fabricated by this finalization. The source data, checkpoints and experiment results are preserved.
+
+The student remains responsible for final academic review, any required formal dataset-approval/waiver evidence, full video-content/all-member-participation review, maintaining public video access, reviewing public media permissions, publication of the reviewed package and LMS submission. A prepared file or passing local check does not establish successful live deployment.

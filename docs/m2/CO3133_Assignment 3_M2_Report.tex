@@ -1,7 +1,8 @@
-% CO3133 - Assignment 3 Milestone 2 (scientific draft)
+% CO3133 - Assignment 3 Milestone 2 (finalized development report)
 % Editable, single-source XeLaTeX manuscript. Charts and confusion matrix use
 % PGFPlots/TikZ; all data labels are grounded in the archived 9 real M2 dev runs.
-% Compile: xelatex -interaction=nonstopmode -halt-on-error main.tex (twice)
+% Compile with XeLaTeX twice, or copy to m2_report.tex and run Tectonic.
+% A filename without spaces avoids a Tectonic/Hyperref jobname issue on Windows.
 \documentclass[11pt,a4paper]{article}
 
 % --- Typography and page construction (conservative academic style) ---
@@ -12,11 +13,13 @@
     BoldFont=LiberationSerif-Bold.ttf,
     ItalicFont=LiberationSerif-Italic.ttf,
     BoldItalicFont=LiberationSerif-BoldItalic.ttf]{LiberationSerif-Regular.ttf}%
-}{\setmainfont{TeX Gyre Termes}}
+}{\setmainfont[BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}}
 \usepackage{unicode-math}
 \IfFileExists{/usr/share/texmf/fonts/opentype/public/lm-math/latinmodern-math.otf}{%
   \setmathfont[Path=/usr/share/texmf/fonts/opentype/public/lm-math/]{latinmodern-math.otf}%
-}{\setmathfont{Latin Modern Math}}
+}{\setmathfont{latinmodern-math.otf}}
 \usepackage{microtype}
 \usepackage{setspace}
 \setstretch{1.055}
@@ -33,8 +36,8 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize CO3133 \;|\; Group Goat \;|\; Assignment 3 -- Milestone 2}
-\fancyhead[R]{\footnotesize Experimental draft}
-\fancyfoot[L]{\footnotesize 17 November 2026}
+\fancyhead[R]{\footnotesize Development report}
+\fancyfoot[L]{\footnotesize Experiments: 17 Nov 2026; revised: 1 Dec 2026}
 \fancyfoot[R]{\footnotesize Page \thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -76,27 +79,27 @@
 {\footnotesize Semester 261 \;|\; Instructor: Lê Thành Sách}\\[13pt]
 {\Large\bfseries Humanitarian Image--Text Classification with\\[2pt]
 Frozen Encoders and Concatenation Fusion}\\[7pt]
-{\normalsize\bfseries Assignment 3, Milestone 2 -- Experimental Draft Report}\\[5pt]
+{\normalsize\bfseries Assignment 3, Milestone 2 -- Development Report}\\[5pt]
 {\normalsize Group Goat}\\[3pt]
 {\small Nguyễn Huỳnh Nam Quốc (2453089) -- Assignment 3 lead, 100\% contribution}\\[2pt]
 {\small Hoàng Trọng Huy Minh (2452743), 0\% \;|\; Võ Lê Thành Triệu (2453297), 0\%}\\[3pt]
-{\small 17 November 2026}
+{\small Experiments: 17 November 2026; document revision: 1 December 2026}
 \end{center}
 \vspace{6pt}
 
 \noindent{\bfseries Abstract.}\;
-This draft investigates five-class humanitarian classification of paired crisis-related images and tweets on an explicitly mirror-derived, leakage-filtered subset of CrisisMMD v2.0. Following a locked Milestone 1 (M1) protocol, 7,938 aligned image--text records are retained (6,001 training, 986 development, and 951 held-out test records). Frozen ImageNet-pretrained ResNet-18 and DistilBERT encoders produce 512- and 768-dimensional features, respectively. We compare an image-only head, a text-only head, and a simple concatenation fusion head under matched training settings and three random seeds (42, 43, 44). On the development set, mean macro-F1 (sample standard deviation) is 0.5746 (0.0068), 0.6811 (0.0016), and 0.8116 (0.0041), respectively; the corresponding mean accuracies are 69.30\%, 77.62\%, and 85.40\%. The fusion head exceeds the stronger unimodal baseline by 0.1305 macro-F1 on these development runs. Reported numbers were recomputed from saved predictions; all nine checkpoints reproduced their saved development predictions in an earlier verification. Results remain development-only and establish neither held-out test performance nor unseen-disaster or deployment generalization.
+This report investigates five-class humanitarian classification of paired crisis-related images and tweets on an explicitly mirror-derived, leakage-filtered subset of CrisisMMD v2.0. Following a locked Milestone 1 (M1) protocol, 7,938 aligned image--text records are retained (6,001 training, 986 development, and 951 held-out test records). Frozen ImageNet-pretrained ResNet-18 and DistilBERT encoders produce 512- and 768-dimensional features, respectively. We compare an image-only head, a text-only head, and a simple concatenation fusion head under matched training settings and three random seeds (42, 43, 44). On the development set, mean macro-F1 (sample standard deviation) is 0.5746 (0.0068), 0.6811 (0.0016), and 0.8116 (0.0041), respectively; the corresponding mean accuracies are 69.30\%, 77.62\%, and 85.40\%. The fusion head exceeds the stronger unimodal baseline by 0.1305 macro-F1 on these development runs. Reported numbers were recomputed from saved predictions; all nine checkpoints reproduced their saved development predictions in an earlier verification. Results remain development-only and establish neither held-out test performance nor unseen-disaster or deployment generalization.
 
 {\footnotesize\textbf{Keywords:} multimodal learning; CrisisMMD; humanitarian classification; feature fusion; macro-F1; reproducibility.}
 
 \section{Introduction}
 Crisis-related social-media posts often combine text and imagery. The two modalities can encode distinct but related evidence about damaged infrastructure, affected people, rescue activities, and non-humanitarian content. CrisisMMD was introduced to support multimodal disaster-information research \cite{alam2018}. This study asks whether concatenating pretrained image and text representations improves classification relative to either modality alone while holding the underlying paired records, partition membership, optimization settings, loss, and seeds fixed.
 
-Milestone 2 (M2) is an intermediate graded checkpoint, not the final Assignment 3 report. In accordance with the course handbook \cite{handbook2026}, M2 covers two unimodal models and a simple fusion baseline with quantitative evidence. Learned gated fusion, controlled fusion ablation, semantic support/conflict case review, and held-out model evaluation are reserved for M3. No M3 training or test-set prediction is reported here.
+Milestone 2 (M2) is an intermediate graded checkpoint, not the final Assignment 3 report. In accordance with the course handbook \cite{handbook2026}, M2 covers two unimodal models and a simple fusion baseline with quantitative evidence. This report preserves the M2 development results recorded on 17 November 2026. Learned gated fusion, controlled fusion ablation, semantic support/conflict case review, and held-out model evaluation belong to the separate M3 materials; the M2 tables below retain their original development-only scope.
 
 \section{Dataset and Integrity Controls}
 \subsection{Source, task, and prediction unit}
-The source is a custom five-class agreed-label humanitarian derivative of QCRI CrisisMMD v2.0, accessed through the pinned third-party \texttt{pranitchawla/crisismmd-mteb} mirror.\footnote{Pinned mirror revision: \texttt{a935fda3cee8a5250746a8d1d6278214d615cc89}.} The dataset version is \texttt{crisismmd5-mirror-remediation-20261104-v1}; the primary protocol is \primary. The prediction unit is one image attached to one tweet; a single tweet may contribute multiple image records. The retained pairs represent the corpus's historical disaster-event mixture, not an unseen-event benchmark. License and derivative attribution follow CC BY-NC-SA 4.0 \cite{qcri2026,mirror2026}; no raw media or tweet text is reproduced in this document.
+The source is a custom five-class agreed-label humanitarian derivative of QCRI CrisisMMD v2.0, accessed through the pinned third-party \path{pranitchawla/crisismmd-mteb} mirror.\footnote{Pinned mirror revision: \path{a935fda3cee8a5250746a8d1d6278214d615cc89}.} The dataset version is \path{crisismmd5-mirror-remediation-20261104-v1}; the primary protocol is \primary. The prediction unit is one image attached to one tweet; a single tweet may contribute multiple image records. The retained pairs represent the corpus's historical disaster-event mixture, not an unseen-event benchmark. License and derivative attribution follow CC BY-NC-SA 4.0 \cite{qcri2026,mirror2026}; no raw media or tweet text is reproduced in this document.
 
 \subsection{Locked partitions and class distribution}
 \begin{table}[htbp]
@@ -117,7 +120,7 @@ Not humanitarian (4) & 3,181 & 514 & 500 & 4,195 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-The initial audit pool comprised 8,079 records. M1 remediation excluded 7 unresolved source-label discrepancies, 9 verified placeholders, and 125 lower-priority duplicate/leakage-related records. Transitive grouping relied on tweet identities, byte/pixel image hashes, raw/normalized text hashes, and reviewed duplicate edges. When a group crossed source splits, retention followed test $>$ dev $>$ train without moving retained observations. These decisions were locked \emph{before} M2 and were not changed in response to model scores. The full split manifests and their SHA-256 locks are in the published M1 repository \cite{handbook2026}.
+The initial audit pool comprised 8,079 records. M1 remediation excluded 7 unresolved source-label discrepancies, 9 verified placeholders, and 125 lower-priority duplicate/leakage-related records. Transitive grouping relied on tweet identities, byte/pixel image hashes, raw/normalized text hashes, and reviewed duplicate edges. When a group crossed source splits, retention followed test $>$ dev $>$ train without moving retained observations. These decisions were locked \emph{before} M2 and were not changed in response to model scores. The full split manifests and their SHA-256 locks are in the published M1 repository.\footnote{\url{https://github.com/volethanhtrieu/DL_Assignment-03/tree/main/A3-M1}}
 
 The cached splits contain 5,139 distinct training groups, 983 development groups, and 949 held-out groups. Within-split record IDs were checked for uniqueness. The affected-individuals class has only nine development examples; this directly limits the stability of its class-specific estimates. Grouping reduces observed identity/duplicate leakage but cannot prove the absence of every possible semantic duplicate.
 
@@ -301,12 +304,39 @@ Shared frozen-encoder extraction took 144.66 s and was reused by the nine head-t
 Four constraints bound interpretation. First, \primary{} is custom-filtered from a third-party mirror; byte-for-byte equivalence with the original official agreed-label archive remains unverified. Second, source disaster events overlap train and dev, preventing claims about unseen-disaster generalization. Third, the agreed-label corpus may underrepresent naturally conflicting image--text observations, while metadata linkage alone cannot establish semantic truth for every pair. Fourth, 9/986 dev observations belong to class 0 and 514/986 to class 4, sharply limiting rare-class inference in an imbalanced setting. Dev scores must not be used to select a single best seed for test reporting or to assert deployment readiness.
 
 \section{Reproducibility and M2 Completion Scope}
-Evidence supplied for this draft includes nine checkpoint directories (one per model and seed), per-run training histories and dev predictions, summary CSVs, and three locked feature caches. The core script entry points are \path{m2m3/run_all.py --milestone m2} and \path{m2m3/summarize_dev.py --milestone m2}; their sources are preserved in the separate implementation package. Exact software versions, source/model revisions, and SHA-256 feature fingerprints are recorded in \path{features/primary/metadata.json}; M1 split provenance is in \path{A3-M1/DATASET_LOCK.json}. Fresh raw-data download and encoder extraction were not independently rerun as a separate end-to-end reproduction during this report audit.
+The archived M2 evidence includes nine checkpoint directories (one per model and seed), per-run training histories and dev predictions, summary CSVs, and three locked feature caches. The core script entry points are \path{m2m3/run_all.py --milestone m2} and \path{m2m3/summarize_dev.py --milestone m2}; their sources are preserved in the separate implementation package. Exact software versions, source/model revisions, and SHA-256 feature fingerprints are recorded in \path{artifacts/m2/feature_metadata.json}; M1 split provenance is in \path{A3-M1/DATASET_LOCK.json}. Fresh raw-data download and encoder extraction were not independently rerun as a separate end-to-end reproduction during this report audit.
 
-The M2 research requirement is supported by quantitative results for image-only, text-only and simple concatenation models. Publication of this experimental evidence on GitHub, student final review, and the milestone upload to LMS remain separate administrative actions; they are not asserted as completed here. Improved fusion, ablation, final semantic case audit, and held-out test model evaluation are deferred to M3.
+The M2 research requirement is supported by quantitative results for image-only, text-only and simple concatenation models. Improved fusion, ablation, semantic case analysis, and held-out model evaluation are documented separately in the M3 materials. The 1 December 2026 document audit recalculated all nine development CSVs and checked their metrics against saved run JSON and aggregate tables. It did not rerun the original GPU training or raw-media feature extraction. Student understanding and final review, instructor approval, and LMS submission are not certified by this report.
 
 \section{AI Usage Disclosure}
-ChatGPT (OpenAI, GPT-6) assisted the organization and drafting of this M2 report, verification of supplied run metadata/checkpoints/development predictions, and LaTeX figure preparation on 17 November 2026. The student executed CrisisMMD feature extraction and the nine M2 training runs in Google Colab and provided their artifacts. The assistant did not execute the original Google Colab training and did not generate synthetic assignment performance metrics, evaluate the held-out test set, or verify semantic image--text cases from raw media. Nguyễn Huỳnh Nam Quốc (2453089) is responsible for independent final review, interpretation and submission. The repository and assignment-page AI disclosure should be synchronized with this record in accordance with the course handbook \cite{handbook2026}.
+The following record supplies all nine fields required by Handbook Section 5.2 \cite{handbook2026}. Historical AI-tool identification follows the supplied M2 disclosure; no historical model version is inferred. The consolidated M1--M3 record is \href{https://github.com/volethanhtrieu/DL_Assignment-03/blob/main/AI_USAGE.md}{\texttt{AI\_USAGE.md}}.
+
+{\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}
+\caption{M2 AI assistance and document-finalization record.}\label{tab:aiusage}\\
+\toprule
+Handbook field & Evidence-based disclosure \\
+\midrule
+\endfirsthead
+\toprule
+Handbook field & Evidence-based disclosure (continued) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Tool name and version/model & ChatGPT Work with the Codex assistant; OpenAI Codex assistance for this finalization. The exact historical underlying model/build is not independently verified; no specific GPT version is asserted. \\
+Member who used it & Nguyễn Huỳnh Nam Quốc (2453089), Assignment 3 lead. Other members' AI use is not attested by this record. \\
+Time or development stage & 17 November 2026: M2 implementation, result checks, and report preparation. 1 December 2026: disclosure revision, saved-evidence cross-check, LaTeX compilation, and PDF review. \\
+Purpose & Assist with code generation/review, methodological consistency checks, result aggregation, plotting, scientific writing, and final report/disclosure checks. \\
+Affected assignment sections & M2 experimental code under \path{m2m3/}, Colab workflow, result summaries, report text and LaTeX figures; this report's AI disclosure, scope wording, and reproducibility paths. \\
+Representative prompts or log & Recorded M2 request summaries: set up the locked dataset and GPU run; check nine development runs; prepare a scientific LaTeX report with colored plots and a confusion matrix while preserving M1. Current request: audit Assignment 3 against the Handbook, complete nine-field disclosures, compile M2/M3, and preserve actual evidence. These are summaries, not verbatim historical prompts. \\
+Editing and verification & The historical record states that the student executed frozen encoders and nine Colab Tesla T4 head-training runs. The 1 December audit recalculated accuracy, macro-F1, class scores, confusion matrices, and paired-prediction counts from all nine saved development CSVs and compared them with run JSONs and report tables. Earlier checkpoint-prediction agreement remains a historical verification claim; original GPU training and raw-media extraction were not independently reproduced in this finalization. Document changes were compiled and visually reviewed. \\
+Member responsible for final verification & Nguyễn Huỳnh Nam Quốc (2453089). The student retains responsibility for understanding and personally reviewing all submitted material. No student signature, completed student review, instructor approval, or LMS submission is implied. \\
+Sources used for verification & The supplied CO3133 Handbook, Sections 5 and 24--32; M1 dataset lock and provenance; \path{artifacts/m2/feature_metadata.json}; nine \path{artifacts/m2/experiments/primary/} run JSONs and prediction CSVs; \path{results/m2_dev/} tables; and the papers and official model documentation cited below. \\
+\end{longtable}
+}
+AI assistance did not supply synthetic performance scores. The retained measurements and scientific limitations above are preserved. Compilation and evidence checks establish document and artifact consistency; they do not establish independent replication or completed student academic review.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
 \bibitem{handbook2026} L. T. Sách, \emph{Course Project Handbook: Assignments 1--3, Deep Learning and Its Applications (CO3133), Semester 261}. Ho Chi Minh City University of Technology, 2026, Sections 2--7, 24--32. \url{https://lms.hcmut.edu.vn/course/view.php?id=142848}.

@@ -1,0 +1,331 @@
+% CO3133 Assignment 3 - Milestone 3. Evidence-based public-review report.
+% Derived from the user's M1/M2 manuscript style. No training or model tuning is performed here.
+% Media-free public-review manuscript. Build: tectonic "CO3133_A3_M3_Public_Review.tex"
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=23mm,right=23mm,top=23mm,bottom=22mm,headheight=14pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{texgyretermes-regular.otf}{%
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]}{%
+\setmainfont{TeXGyreTermesX-Regular.otf}[BoldFont=TeXGyreTermesX-Bold.otf,ItalicFont=TeXGyreTermesX-Italic.otf,BoldItalicFont=TeXGyreTermesX-BoldItalic.otf]}
+\usepackage{unicode-math}
+\setmathfont{latinmodern-math.otf}
+\usepackage{microtype,setspace}
+\setstretch{1.04}
+\usepackage{amsmath,booktabs,tabularx,array,multirow,longtable}
+\usepackage{caption,graphicx}
+\captionsetup{font=small,labelfont=bf,justification=justified,singlelinecheck=false,skip=5pt}
+\usepackage{titlesec}
+\titleformat{\section}{\fontsize{12}{14}\selectfont\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\fontsize{11}{13}\selectfont\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize CO3133 \;|\; Group Goat \;|\; Assignment 3 -- M3}
+\fancyhead[R]{\footnotesize Public-review report}
+\fancyfoot[L]{\footnotesize Revised 1 December 2026}
+\fancyfoot[R]{\footnotesize Page \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt plus 0.6pt minus 0.3pt}
+\setlength{\tabcolsep}{4.6pt}\renewcommand{\arraystretch}{1.12}
+\usepackage{enumitem}\setlist{nosep,leftmargin=1.5em}
+\usepackage{float}\usepackage[section]{placeins}
+\usepackage{xcolor}\definecolor{imageblue}{HTML}{4477AA}\definecolor{fusionteal}{HTML}{009988}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}\usepackage{xurl}\urlstyle{same}
+\newcommand{\primary}{\texttt{filtered\_original}}
+\newcommand{\model}[1]{\textsc{#1}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\footnotesize\bfseries HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY -- VNU-HCM}\\[2pt]
+{\footnotesize Faculty of Computer Science and Engineering \;|\; Deep Learning and Its Applications (CO3133)}\\[2pt]
+{\footnotesize Semester 261 \;|\; Instructor: Lê Thành Sách}\\[13pt]
+{\Large\bfseries Humanitarian Image--Text Classification with\\[2pt] Frozen Encoders and Learned Gated Fusion}\\[7pt]
+{\normalsize\bfseries Assignment 3, Milestone 3 -- Public-Review Report}\\[5pt]
+{\normalsize Group Goat}\\[3pt]
+{\small Nguyễn Huỳnh Nam Quốc (2453089) -- Assignment 3 lead, 100\% contribution}\\[2pt]
+{\small Hoàng Trọng Huy Minh (2452743), 0\% \;|\; Võ Lê Thành Triệu (2453297), 0\%}\\[3pt]
+{\small Revised 1 December 2026 \;|\; M3 deadline: 2 December 2026, 23:59 GMT+7}
+\end{center}
+\vspace{5pt}
+\begin{sloppypar}\noindent{\bfseries Abstract.}\;We study five-class humanitarian classification of aligned crisis images and tweets using a locked, mirror-derived subset of CrisisMMD v2.0. Following an M1 audit, 7,938 examples are retained in a leakage-aware \primary{} protocol (6,001 train, 986 development, 951 test). Frozen ImageNet-pretrained ResNet-18 (512-D) and DistilBERT (768-D) encoders feed five supervised heads: image-only, text-only, concatenation, equal-weight fixed gating, and learned scalar gating. Across three prespecified seeds, the held-out test macro-F1 (mean $\pm$ sample SD) is 0.6127$\pm$0.0122, 0.6666$\pm$0.0076, 0.7965$\pm$0.0176, 0.7869$\pm$0.0145, and 0.7986$\pm$0.0027, respectively. The learned gate improves on equal-weight gating by 0.0116 macro-F1 but only exceeds concatenation by 0.0021 on average. Per-seed paired group-bootstrap 95\% intervals for gated minus concatenation all include zero. Qualitative dev/test review reveals complementary modality cues, divergent task-label cues, and fusion failures. On a separate 48-pair development benchmark using an RTX 4060 Laptop GPU, learned gating has 16.44~ms median batch-1 end-to-end inference latency. We conclude that multimodal models substantially outperform unimodal heads on this custom split, whereas a reliable advantage of learned gating over concatenation is not established.\par\end{sloppypar}
+{\footnotesize\textbf{Keywords:} CrisisMMD; multimodal classification; learned gating; ablation; error analysis; reproducibility.}
+
+\section{Introduction and Research Question}
+Disaster-related social media interleaves visual evidence (flooding, structures, rescue scenes) and textual reports (warnings, appeals, commentary). CrisisMMD was created for research on multimodal disaster information \cite{alam2018}. Our prediction unit is one paired image and tweet, and the target is one of five humanitarian classes. A repeated tweet with different attached images can produce multiple records. The primary research question is: \emph{With fixed frozen encoders, locked groups and matched development-based model selection, does learned scalar-gated fusion improve macro-F1 relative to image-only, text-only, and concatenation baselines, and what explains its successes and failures?}
+
+The work follows the course's mandatory unimodal, simple fusion, improved fusion, ablation, quantitative/qualitative evaluation and cost-analysis requirements \cite{handbook}. M1 fixed the dataset and evaluation protocol; M2 established the initial image/text/concatenation runs. This M3 report adds learned and fixed-gate controls, a one-time held-out evaluation of 15 dev-selected checkpoints, and post-hoc diagnostic analyses. This revision consolidates the recorded M3 evidence and the AI-use disclosure. Final student review and LMS submission are not attested by the document.
+
+\section{Part I: Problem, Dataset and EDA}
+\subsection{Source identity, labels and pair validity}
+The data are an explicitly custom five-class humanitarian derivative of QCRI CrisisMMD, sourced from the pinned third-party \texttt{pranitchawla/crisismmd-mteb} mirror rather than the full original eight-class resource \cite{qcri,mirror}. The source revision is \texttt{a935fda3cee8a5250746a8d1d6278214d615cc89}; the locked version is \texttt{crisismmd5-mirror-remediation-20261104-v1}. Upstream metadata link each image to its tweet ID, image ID, event, agreed label, and content hashes. The original QCRI archive could not be verified byte-for-byte against this mirror; comparisons to untouched official benchmarks are therefore inappropriate. The upstream record indicates CC BY-NC-SA 4.0; image copyright, user identities and redistributability require independent review before public deployment.
+
+A pre-experiment audit inspected 8,079 paired observations. The \primary{} remediation retained 7,938 and excluded 141 records: seven unresolved label discrepancies, nine image placeholders, and 125 duplicate/leakage-related lower-priority observations. All retained entries have their paired modalities present; the retained-set missing-modality rate is 0\% by construction, rather than an estimate for the source population. Leakage controls used transitive groups based on tweet ID, image byte/pixel hashes, raw/normalized text hashes and inspected duplicate edges. Groups crossing source splits were retained in the existing highest-priority partition (test $>$ dev $>$ train) without moving examples. This is identity-group isolation, \emph{not} leave-one-event-out validation.
+
+\begin{table}[htbp]\centering\small
+\caption{Locked \primary{} class distribution; all 7,938 records are paired.}\label{tab:counts}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}\toprule
+Class (ID)&Train&Dev&Test&Total\\\midrule
+Affected individuals (0)&71&9&9&89\\
+Infrastructure/utility damage (1)&601&80&81&762\\
+Rescue/volunteering/donation (2)&901&148&126&1,175\\
+Other relevant information (3)&1,247&235&235&1,717\\
+Not humanitarian (4)&3,181&514&500&4,195\\\midrule
+\textbf{Total}&\textbf{6,001}&\textbf{986}&\textbf{951}&\textbf{7,938}\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Multimodal input profiles and limitations}
+All retained records have both modalities, giving a missing-modality rate of 0\% within this filtered protocol; this does not describe the unfiltered upstream corpus.
+The source-pool audit recorded a median of 14 whitespace-delimited words per post (95th percentile: 20). Across the 7,938 retained records, the DistilBERT tokenizer yielded mean 17.14 subtokens, maximum 81, 19 unknown-token occurrences and zero truncations at 128 tokens; the former and latter statistics use different text-length units. An example preprocessed batch contains image tensors $\mathbb{R}^{B\times3\times224\times224}$ and token/mask tensors $\mathbb{N}^{B\times128}$; encoder outputs are $\mathbb{R}^{B\times512}$ and $\mathbb{R}^{B\times768}$. JPEG/PNG images and tweet text are decoded from verified pinned Parquet payloads before transformation, while training heads consumes a separately SHA-256-locked feature cache.
+
+The \textit{affected individuals} class contributes just nine cases each to development and test; its class F1 has high sampling uncertainty. Social-media labels can also be ambiguous (e.g., articles about personal experiences versus operational relief). English uncased tokenization, historical disaster selection, and multiple visually textual screenshots restrict representativeness.
+
+\section{Part II: Data Pipeline and Models}
+\subsection{Frozen encoders, alignment and optimization}
+Images use the official \texttt{ResNet18\_Weights.}\allowbreak\texttt{IMAGENET1K\_V1} transform (short-side resize 256, center crop $224^2$, ImageNet normalization) and a ResNet-18 with its classification layer replaced by identity \cite{he2016,torchvision}. Tweet text is HTML-decoded, Unicode NFKC-normalized, case-folded, stripped of URLs and mentions using the locked M1 normalizer, and passed to pinned \texttt{distilbert-base-uncased}; attention-mask-weighted mean pooling yields a 768-D vector \cite{sanh2019,distilbert}. Both encoders are frozen: only small PyTorch fusion/classification heads receive gradients. The same aligned \texttt{row\_id}/\texttt{group\_id}/label order is checked against the M1 manifests before evaluation.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm and 7mm, font=\scriptsize,
+ cell/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,inner sep=3pt},flow/.style={-{Latex[length=2mm]},thin}]
+\node[cell] (raw) {Verified paired record\\(image + tweet)};
+\node[cell,right=of raw] (prep) {RGB transform +\\text normalization};
+\node[cell,right=of prep] (enc) {Frozen ResNet-18 (512)\\Frozen DistilBERT (768)};
+\node[cell,right=of enc] (proj) {DataLoader + heads\\(128 per modality)};
+\node[cell,below=8mm of proj] (fus) {Unimodal / concat /\\fixed or learned gate};
+\node[cell,left=of fus] (loss) {Weighted cross-entropy\\Adam + dev selection};
+\node[cell,left=of loss] (pred) {Class prediction\\accuracy + macro-F1};
+\draw[flow](raw)--(prep);\draw[flow](prep)--(enc);\draw[flow](enc)--(proj);
+\draw[flow](proj)--(fus);\draw[flow](fus)--(loss);\draw[flow](loss)--(pred);
+\end{tikzpicture}
+\caption{Audited training/evaluation flow. The frozen encoder feature extraction was completed once; head training used cached paired features. The diagram is schematic, not an end-to-end jointly trained network.}\label{fig:pipeline}
+\end{figure}
+
+For projected vectors $a=\mathrm{ReLU}(W_i v_i+b_i)\in\mathbb{R}^{128}$ and $b=\mathrm{ReLU}(W_t v_t+b_t)\in\mathbb{R}^{128}$, the learned scalar gate is
+\begin{equation}
+ g=\sigma\!\left(W_g[a;b]+b_g\right),\qquad h=ga+(1-g)b,\qquad \hat y=\operatorname*{argmax}_k f_{\theta}(h)_k.
+\label{eq:gate}
+\end{equation}
+The fixed-gate control sets $g=0.5$ without a learned $W_g$. Concatenation instead feeds $[a;b]\in\mathbb{R}^{256}$ to a matched-depth, but wider-input, classifier. Image-only and text-only heads exclude the other modality entirely. A \textit{single fused five-class cross-entropy} is optimized per model; no separate per-modality auxiliary losses are used. Class weights are inversely proportional to train counts and normalized in the logged training procedure. No imputation or missing-modality fallback was trained because \primary{} contains complete paired records; the unimodal models are comparison baselines, not a deployment missing-modality policy.
+
+Fusion is intermediate, at the projected encoder-feature level. The pretrained encoder implementations come from TorchVision and Hugging Face Transformers; the projection, gating and classification heads are implemented in the project's PyTorch \texttt{Head} class. Cached aligned features are wrapped in a \texttt{TensorDataset}/\texttt{DataLoader} for head training. The retained training loop uses float32 tensors, a constant learning rate and no mixed-precision/autocast or learning-rate scheduler.
+
+\subsection{Architecture controls and trainable parameters}
+\begin{table}[htbp]\centering\small
+\caption{Trainable head size; encoder parameters are frozen and excluded. The fixed-gate vs learned-gate comparison isolates 257 trainable gate parameters; concatenation also changes classifier input width.}\label{tab:params}
+\begin{tabular}{@{}lrl@{}}\toprule
+Variant & Parameters & Fusion mechanism\\\midrule
+Image-only & 66,309 & 512-D image input only\\
+Text-only & 99,077 & 768-D text input only\\
+Concatenation & 197,637 & $[a;b]$ in 256-D\\
+Fixed gate & 181,253 & $0.5a+0.5b$ in 128-D\\
+Learned gate & 181,510 & $ga+(1-g)b$ in 128-D\\\bottomrule
+\end{tabular}
+\end{table}
+
+All five variants use PyTorch heads, Adam ($\eta=10^{-3}$, weight decay $10^{-4}$), batch size 64, dropout 0.2, at most 30 epochs, patience 5, and dev macro-F1 checkpoint selection (dev loss resolves ties). Seeds 42, 43 and 44 were established in the original experimental script. Train/dev/test separation was enforced before selecting checkpoints; all 15 saved checkpoints were evaluated once on the locked test set. The trained feature caches and model checkpoints have per-file provenance; M3 diagnostic scripts read historical predictions rather than retraining.
+
+\section{Experimental Design and Controls}
+\begin{table}[htbp]\centering\footnotesize
+\caption{Controlled experimental questions. The test set was not used to optimize architectures or choose a seed.}\label{tab:design}
+\begin{tabularx}{\linewidth}{@{}p{1.8cm}p{3.0cm}p{3.4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+Question & Changed factor & Fixed controls & Evidence / criterion\\\midrule
+Modalities help? & Image only, text only, fusion & Pair membership, encoders, seeds, optimizer & Dev and frozen test macro-F1/accuracy; success if fusion exceeds stronger unimodal\\
+Learned gate helps? & Learned gate vs concat & Same data, encoder cache, seeds; head widths differ & Paired per-seed F1, group-bootstrap CI; avoid strong advantage claim if intervals include 0\\
+Gate ablation? & Learned scalar vs $g=0.5$ & Same 128-D fusion and downstream classifier shape & Macro-F1 / 257-parameter incremental cost\\
+Efficiency? & Model branch + head & 48 dev records, RTX 4060, batch-1, 2 repeats, warm-up & P50/P90/P95 latency, head-only train time and parameters\\
+Modalities interact? & Case-level predictions & Stored dev/test IDs, fixed seed 42 & Manual interpretation of support, task-label cue tension, fusion harms\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The hypotheses and interpretation criteria are: fusion should exceed the stronger unimodal macro-F1; a reliable gate-versus-concatenation advantage requires consistent direction and paired uncertainty that excludes zero; the fixed-gate control tests whether learning the scalar coefficient helps under the matched fusion shape. Cost comparisons are descriptive trade-offs across time, parameters and accuracy, with no prespecified universal latency threshold. The qualitative question is whether traceable cases show complementary cues, cue tension or fusion harms; predictor disagreement alone does not establish semantic contradiction.
+
+The original head-fitting run logs report \texttt{device=cuda}, but not a verified GPU model for every training run. Feature extraction metadata records Python 3.13.16, PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, Transformers 4.57.6 and PyArrow 23.0.1. The later laptop latency measurement separately used an NVIDIA GeForce RTX 4060 Laptop GPU and PyTorch 2.10.0+cu128; it is not an estimate of the earlier training hardware. The local Gradio 5.49.1 demo is supplementary and was not used for model selection.
+
+\section{Part III: Quantitative Results}
+\subsection{Development and held-out comparison}
+\begin{table}[htbp]\centering\small
+\caption{Matched protocol: 986 dev and 951 locked test records, three seeds. Reported SD is the sample standard deviation across seeds, not a confidence interval. Test evaluation is custom filtered, not an official untouched CrisisMMD score.}\label{tab:mainres}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Model & Dev macro-F1 & Test macro-F1 & Test accuracy (\%) & Params\\\midrule
+Image-only & $0.5746\pm0.0068$ & $0.6127\pm0.0122$ & $70.98\pm0.32$ & 66,309\\
+Text-only & $0.6811\pm0.0016$ & $0.6666\pm0.0076$ & $76.10\pm1.52$ & 99,077\\
+Concatenation & $0.8116\pm0.0041$ & $0.7965\pm0.0176$ & $85.77\pm0.26$ & 197,637\\
+Fixed gate & $0.7959\pm0.0119$ & $0.7869\pm0.0145$ & $85.56\pm0.50$ & 181,253\\
+\textbf{Learned gate} & $\mathbf{0.8131\pm0.0027}$ & $\mathbf{0.7986\pm0.0027}$ & $\mathbf{85.84\pm0.12}$ & 181,510\\\bottomrule
+\end{tabular}
+\end{table}
+
+Multimodal systems exceed the stronger text-only baseline by 0.1204--0.1320 test macro-F1, with the learned gate attaining 0.7986 versus 0.6666. This supports the primary practical hypothesis that complementary modalities help on the fixed corpus mixture. Learned gating improves on fixed scalar fusion by 0.0116, but its mean advantage over concatenation is just $+0.0021$. Three seeds are descriptive and do not establish convergence across arbitrary restarts.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.83\linewidth]{figures/figure_01_model_comparison.png}
+\caption{Frozen test comparison generated from the 15 saved run metrics; error bars denote SD across seeds. No model selection was performed from these results.}\label{fig:modelcomp}
+\end{figure}
+
+\subsection{Training behavior and per-class errors}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.90\linewidth]{figures/figure_02_training_curves.png}
+\caption{Epoch history for the development-selected concatenation and gated checkpoints at seed 42. Loss values are logged optimization diagnostics, not end-to-end encoder fine-tuning.}\label{fig:curves}
+\end{figure}
+
+The gated seed-42 test confusion matrix (Figure~\ref{fig:cm}) has 7/9 correct \textit{affected individuals} records, 70/81 infrastructure, 100/126 rescue, 201/235 other relevant, and 439/500 not humanitarian. Corresponding class F1 values are 0.5833, 0.8750, 0.7968, 0.8463, and 0.8851. The rare first class contributes equal weight to macro-F1 despite only nine records, making estimates sensitive to a few predictions. Large off-diagonal counts include 29 \textit{other relevant} classified as \textit{not humanitarian} and 22 \textit{not humanitarian} classified as rescue.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.71\linewidth]{figures/figure_03_confusion_matrix.png}
+\caption{Count confusion matrix, learned gate seed 42, 951 held-out test pairs; rows are true classes. This is one selected illustrative seed, not a pooled confusion matrix across seeds.}\label{fig:cm}
+\end{figure}
+
+\subsection{Controlled ablation and paired uncertainty}
+\begin{table}[htbp]\centering\small
+\caption{Fixed vs learned gate ablation and the paired seeded test difference to concatenation. The 95\% intervals use 500 connected-group bootstrap replicates per seed and 949 test groups.}\label{tab:bootstrap}
+\begin{tabular}{@{}rrrr@{}}\toprule
+Seed & Gate -- Concat macro-F1 & Group-bootstrap 95\% lower & Upper\\\midrule
+42 & $+0.0066$ & $-0.0245$ & $+0.0369$\\
+43 & $-0.0195$ & $-0.0520$ & $+0.0053$\\
+44 & $+0.0191$ & $-0.0064$ & $+0.0484$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The learned gate adds only 257 trainable parameters over the fixed gate, and improves mean test F1 from 0.7869 to 0.7986. This is a controlled gate-learning ablation (albeit without a significance test for the fixed-gate difference). In contrast, the gated-versus-concatenation comparison also changes the downstream classifier input width; it is a comparison of \emph{fusion designs}, not a one-component causal ablation. The sign of gate-minus-concat F1 changes across seeds, and each paired 95\% interval crosses zero. Hence a stable or statistically reliable superiority of learned gating over concatenation is \emph{not established}.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.73\linewidth]{figures/figure_05_fusion_ablation.png}
+\caption{Frozen-test macro-F1 for the three fusion configurations across three random seeds (mean $\pm$ SD).}\label{fig:ablation}
+\end{figure}
+
+\subsection{Training, inference and parameter efficiency}
+\begin{table}[htbp]\centering\small
+\caption{Different cost scopes: head fitting includes dev selection, whereas end-to-end latency includes CPU preprocessing and encoder/head forward passes for batch-1 samples resident in RAM. It excludes model load, storage I/O and network delivery.}\label{tab:compute}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Model & Train+dev head (s) & P50 E2E (ms) & P90 E2E (ms) & Head params\\\midrule
+Image-only & 4.23 & 13.38 & 19.06 & 66,309\\
+Text-only & 3.50 & 5.05 & 6.99 & 99,077\\
+Concatenation & 6.30 & 16.84 & 23.27 & 197,637\\
+Fixed gate & 4.36 & 15.95 & 22.33 & 181,253\\
+Learned gate & 5.81 & 16.44 & 23.06 & 181,510\\\bottomrule
+\end{tabular}
+\end{table}
+
+Feature extraction from the verified 7,938 pairs was logged as 144.66 seconds in the earlier extraction environment, separate from head fitting. The RTX 4060 laptop latency benchmark used 48 development pairs from distinct groups, two sequential repetitions, five warm-up requests per model, CUDA synchronization, and 100\% agreement (48/48) with stored seed-42 development predictions for each model. Gate-minus-concatenation median latency is $-0.40$~ms in this small local run, too small to claim general speed superiority. It cannot be generalized across hardware, batch sizes or serving conditions.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.80\linewidth]{figures/figure_07_accuracy_latency.png}
+\caption{A descriptive trade-off: three-seed test macro-F1 (vertical, error bars) against single-machine development median inference latency at seed 42 (horizontal). Data sources and evaluation partitions differ deliberately; the figure does not suggest matched test-latency measurement.}\label{fig:trade}
+\end{figure}
+
+\subsection{Learned gate behavior (interpretability with limits)}
+Across the development set, mean image coefficients averaged over seeds differ by class: affected individuals 0.3282, infrastructure/utility damage 0.4754, rescue/donation 0.3062, other relevant information 0.4722, and not humanitarian 0.2574. Thus the learned scalar gate is not constant across samples or classes. The median image gate is 0.2965 on correct versus 0.3348 on incorrect predictions in the combined three-seed descriptive dev records. Because feature norms, downstream parameters and correlations matter, a gate value of 0.25 does \emph{not} imply the image caused exactly 25\% of the classification decision. This observation is not causal attribution and not an explanation of the model's internal recognition process.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.81\linewidth]{figures/figure_09_classwise_gate.png}
+\caption{Learned image gate coefficient by development-set ground-truth class, averaged across the three seed-specific class means. Errors show cross-seed SD, not sample-level confidence bounds.}\label{fig:gateclass}
+\end{figure}
+
+\section{Qualitative Modality Interaction and Error Analysis}
+\subsection{Systematic prediction categories on the held-out test}
+For learned-gate seed 42, the stored 951-row operational categorization reports 522 all-correct agreements, 283 cases where the gate recovered a correct result with one unimodal model correct, 12 cases where the gate was correct while both unimodals were wrong, 75 gate failures despite at least one correct unimodal prediction, and 23 unresolved predictor-disagreement cases. These listed categories account for 915 records; 36 remaining cases do not fall into those named patterns. The categories are derived from correctness and disagreement flags; they are \emph{not} verified rates of semantic contradiction between modalities. The descriptive gallery selected three illustrative records per category after finalization; the test set was not reused for model tuning.
+
+\subsection{Four carefully inspected development cases}
+The dev seed-42 comparison found \textbf{16 gated-correct/concat-wrong} and \textbf{25 concat-correct/gated-wrong} pairs among the 986 development records. These counts are accuracy-disagreement outcomes, not a macro-F1 significance test. Four examples were selected for auditable narrative rather than prevalence estimation (Figure~\ref{fig:cases}).
+
+\textbf{Case A -- gated recovery of earthquake damage.} Row \texttt{dev:930631448167632896\_0} pairs an image of severely damaged housing with an article reporting destroyed housing projects. The label is \textit{infrastructure and utility damage}; image-only predicts rescue, text-only and concatenation predict affected individuals, and gating returns the annotated label ($g=0.524$). The result shows that the final gate/head can choose a label not predicted by either unimodal head; it does not demonstrate a particular causal reasoning route.
+
+\textbf{Case B -- situational reporting with rescue-language cues.} Row \texttt{dev:909718642656468992\_0} contains a British Virgin Islands recovery update and accompanying screenshot. Text-only and concatenation classify it as rescue/donation; gated fusion predicts the annotated \textit{other relevant information} label ($g=0.425$). The sample illustrates that terms about helping communities may coexist with general situational reporting; these are overlapping task-label cues, not necessarily contradictory facts between image and text.
+
+\textbf{Case C -- lost rescue signal.} Row \texttt{dev:904464126348587009\_0} visibly depicts a person being carried through floodwaters. The paired tweet refers to rescuers but uses an opinionated headline. Image-only and concatenation predict the annotated rescue class; text-only and the learned gate predict \textit{not humanitarian} ($g=0.232$). This is a failure to preserve a useful visual cue; attributing the error solely to the gate coefficient would require an intervention not conducted here.
+
+\textbf{Case D -- damage versus firefighting response.} Row \texttt{dev:917809119310041089\_0} shows a firefighter at a damaged building, while the text reports additional firefighters deployed to California wildfires. The dataset label is rescue/donation, consistent with response activity. Image-only and gated fusion predict infrastructure damage, whereas text-only and concatenation predict rescue ($g=0.358$). The visual evidence emphasizes destruction and the text emphasizes the response. This is a \emph{semantic focus conflict for classification}, not an assertion that the sources contradict one another.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth]{figures/figure_12_qualitative_examples_public.png}
+\caption{Four illustrative dev examples: (a)--(b) learned-gate successes and (c)--(d) concatenation successes. The figure uses text-only summaries of the verified dev predictions and does not embed source images or tweets. Row IDs and four-model predictions are traceable to the archived review CSV. The source-media case gallery remains private.}\label{fig:cases}
+\end{figure}
+
+\subsection{Label uncertainty, semantic disagreement and diagnosis}
+Other reviewed cases show a potential ambiguity between humanitarian relevance and incidental disaster mentions; e.g., an earthquake-fundraising poster can coexist with a \textit{not humanitarian} dataset label. These are \emph{suspected annotation inconsistencies}, not independently adjudicated mislabels. Human semantic checks are necessary to distinguish (i) aligned modalities, (ii) complementary but differently focused cues, (iii) truly contradictory evidence, (iv) label-quality concerns, and (v) ordinary classifier error. In the present evidence, four dev cases establish category-specific \emph{cue tension}; the analysis does not claim to have validated a corpus-wide prevalence of literal semantic contradictions. Possible follow-up diagnostics include re-annotation by independent raters, a stratified confusion audit and a deliberate modality-occlusion intervention, none of which were used to alter reported test results.
+
+\section{Discussion, Limitations and Conclusion}
+The primary finding is strong \emph{multimodal versus unimodal} improvement under a locked custom five-class protocol. Both fusion baselines and learned gating add context the isolated image and text heads cannot consistently use alone. The learned-gate-versus-concat question remains unresolved statistically: a 0.0021 mean macro-F1 difference, opposite signs across individual seeds, and group-bootstrap intervals spanning zero do not justify a claim of consistent superiority. The fixed-gate comparison is more isolated architecturally and suggests a useful, modest benefit from learning the scalar weight, but uncertainty across training randomness remains relevant.
+
+Limitations include a third-party mirror rather than verified original-archive equivalence; manually filtered, nonstandard class definitions; historical disaster/event overlap across splits; nine rare-class examples per evaluation split; suspected label ambiguity; only three model seeds; descriptive bootstrap CIs; no out-of-event validation; uncalibrated softmax scores; no systematic adversarial or missing-modality stress test; and single-GPU local latency measurements. One sample may include prominent text inside its image, so a clean semantic separation of modalities cannot always be assumed. The Gradio prototype reproduces original checkpoint predictions and demonstrates functionality, but must not be presented as a validated emergency-response system.
+
+\textbf{Answer to the research question.} Learned gating is a viable and interpretable-by-design \emph{fusion mechanism} that attains the highest mean test macro-F1 among the five tested heads. The practical advantage over unimodal models is clear within this experimental protocol; its advantage over simple concatenation is not established as stable. A transparent error analysis and appropriately scoped compute accounting provide a stronger research conclusion than optimizing the reported test score after the fact.
+
+\section{Reproducibility, Ethics and AI-Use Disclosure}
+The immutable experiment identifiers are the \primary{} manifest split and dataset version, feature metadata/SHA-256 fingerprints, head architecture and optimizer settings, seeds 42--44, dev-selected \texttt{best.pt} files, per-run \texttt{run.json}, saved dev/test predictions, final scoring tables and paired-bootstrap record. The source repository is \url{https://github.com/volethanhtrieu/DL_Assignment-03}; the course landing page is \url{https://volethanhtrieu.github.io/Deep-Learning-project-main-page/}. Repository and video publication details are maintained on the Assignment 3 page. This finalization revises local documentation only; it does not attest to a new GitHub push, public demo deployment, completed student review or LMS upload. A current-local source/metadata snapshot was received on 18 November 2026 (Git commit snapshot \texttt{51b1e502f28ab000e8b1446fe435af5035921f1d}). Its 42 manifest-tracked files passed SHA-256 and size checks, including the frozen-head implementation, eight local M3 analysis/demo scripts, M1 train/dev/test membership CSVs, feature metadata and local environment snapshot. Together, the original source backup and the supplemental M1 provenance archive provide \textbf{all 15 files declared by \texttt{DATASET\_LOCK.json}, with 15/15 SHA-256 fingerprints verified} (three split manifests plus twelve additional provenance, review and summary tables). This resolves the earlier incomplete-lock-backup limitation; the supplemental and source archives must be retained together. The raw mirror Parquet and NPZ feature arrays are intentionally stored separately; therefore the package is not a standalone re-execution environment. The saved source commit ID is not proof that a later GitHub push succeeded.
+
+\textbf{Recorded environment distinction.} The locked feature extraction metadata records Python 3.13.16, PyTorch 2.14.1+cu130, TorchVision 0.29.1+cu130, Transformers 4.57.6 and a CUDA device. The separate laptop latency benchmark records an NVIDIA GeForce RTX 4060 Laptop GPU and PyTorch 2.10.0+cu128; this benchmark used a different runtime snapshot and must not be conflated with training/extraction time.
+
+\textbf{Presentation availability.} An anonymous metadata check on 1 December 2026 for \url{https://youtu.be/C8MewWBrFtY} returned a public video, HTTP 200 and playability status \texttt{OK}. Its title is ``CO3133-Semester-261 - Group Goat - Assignment 3'' and its recorded duration is 22 minutes 32 seconds. The full recording and participation by all members were not independently reviewed. This check does not establish public Gradio hosting or LMS submission.
+
+\textbf{Ethics and data rights.} Images and tweets were used for educational research. Media rights, user handles, and identifiable persons must be reviewed before copying raw examples into a public site. The public-review figure contains text-only case summaries, row identifiers and predictions; it embeds no source crisis images or verbatim tweets. The separate internal gallery is excluded from this report's build assets. Rights review remains necessary before redistributing the original media. The source dataset is not redistributed in this report package.
+
+\subsection{AI Usage Disclosure (M3)}
+Table~\ref{tab:aiuse} records the nine fields required by Handbook Section 5.2. Historical workflow statements below describe retained records; the December documentation checks do not establish independent GPU reproduction. No student signature, instructor approval or submission confirmation is implied.
+
+\begingroup\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.235\linewidth}>{\raggedright\arraybackslash}p{.725\linewidth}@{}}
+\caption{M3 AI-use record, consolidated 1 December 2026.}\label{tab:aiuse}\\
+\toprule Handbook field & Evidence-based disclosure\\\midrule
+\endfirsthead
+\caption[]{M3 AI-use record (continued).}\\
+\toprule Handbook field & Evidence-based disclosure\\\midrule
+\endhead
+\midrule\multicolumn{2}{r}{\footnotesize Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Tool name and version/model & OpenAI ChatGPT / ChatGPT Work with the Codex assistant where recorded. The exact historical underlying model/build is not independently verified; no specific GPT version or additional provider is inferred.\\[3pt]
+Member who used it & Nguyễn Huỳnh Nam Quốc (2453089), Assignment 3 lead and recorded academic contributor (100\%). Other members' AI use is not attested by this record.\\[3pt]
+Time or development stage & November 2026: M3 evaluation, ablation, interpretation, visualization, local demo, report and presentation preparation. 1 December 2026: source recovery, disclosure consolidation, report compilation and documentation checks.\\[3pt]
+Purpose & Assistance with Python/PowerShell analysis scripts, debugging, result interpretation, figure preparation, Gradio demo structure and dependencies, LaTeX writing, presentation organization and evidence auditing.\\[3pt]
+Affected assignment sections & M3 analysis/demo scripts and outputs; \texttt{docs/m3/} report sources, figures and slides; the Assignment 3 webpage and AI-use records. This revision changes report/disclosure presentation and public build assets; saved experimental data and scores are preserved.\\[3pt]
+Representative prompts & Summaries of recorded requests, not verbatim quotations: compare gated fusion with concatenation and fixed gating; inspect ablation, bootstrap intervals and latency; review qualitative disagreements; prepare a checkpoint-based Gradio demo; produce the M3 report/slides; consolidate disclosures and compile the final report from supplied evidence.\\[3pt]
+How output was edited and verified & Historical records describe student execution of evaluation, local benchmark and checkpoint/demo checks. For this revision, the recovered public-review PDF was matched by SHA-256 to the uploaded PDF; report numbers were checked against retained JSON/CSV evidence; source references, figure assets and the rebuilt PDF were checked. No training, test-set tuning, new inference benchmark or independent GPU reproduction was performed in this finalization.\\[3pt]
+Member responsible for final verification & Nguyễn Huỳnh Nam Quốc (2453089). He remains responsible for personally checking and understanding the code, results, figures, references and submission. Completed independent student review is not certified by the assistant.\\[3pt]
+Sources used for verification & CO3133 Handbook Sections 5 and 24--32; \texttt{A3-M1/DATASET\_LOCK.json}; saved M2/M3 run logs, predictions and metadata; \path{results/m3/test/summary.json}, \path{per_seed_metrics.csv}, \path{paired_group_bootstrap.json}; saved latency and gate-analysis CSVs; the retained evidence verifier; cited original papers and official encoder documentation. The detailed M1--M3 record is in repository \texttt{AI\_USAGE.md}.\\
+\end{longtable}
+\endgroup
+
+\textbf{Additional M3 assistance (1 December 2026).} ChatGPT (earlier model/build unverified; the final audit assistant identifies itself as GPT-6.2), used by the same A3 lead identified in Table~\ref{tab:aiuse}, supported ONNX export/debugging, optional browser-demo exploration, presentation narration and YouTube embedding. Requests included validating the saved heads, exporting existing encoders, preparing demo narration and fixing iframe Error 153. A supplied terminal log records validation on 16 dev samples across five heads and PASS for both ONNX encoder exports after an initial export failure; the student showed video playback on localhost HTTP after the local-file error. Full browser artifacts and the spoken recording were not independently checked. These are demo/publication checks, not new held-out results or hosted deployment. Verification sources are the supplied terminal logs, screenshot, Git diff and the detailed repository \texttt{AI\_USAGE.md}; final verification remains the A3 lead's responsibility. The original presentation slides are retained unchanged.
+
+AI assistance supported analysis and writing; the reported scores originate from saved model outputs. The absence of independent GPU reproduction, unverified original-archive equivalence, public-demo availability and final student/LMS confirmation remain distinct limitations. They are not resolved by removing obsolete document-status labels.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{handbook} L.~T.~Sách, \emph{Course Project Handbook: Assignments 1--3, Deep Learning and Its Applications (CO3133), Semester 261}. Ho Chi Minh City University of Technology, 2026, Sections 3--5 and 24--32. \url{https://lms.hcmut.edu.vn/course/view.php?id=142848}.
+\bibitem{alam2018} F. Alam, F. Ofli, and M. Imran, ``CrisisMMD: Multimodal Twitter Datasets from Natural Disasters,'' \emph{Proc. International AAAI Conference on Web and Social Media}, vol. 12, no. 1, 2018, doi:10.1609/icwsm.v12i1.14983.
+\bibitem{he2016} K. He, X. Zhang, S. Ren, and J. Sun, ``Deep Residual Learning for Image Recognition,'' \emph{Proc. IEEE CVPR}, pp. 770--778, 2016. \url{https://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html}.
+\bibitem{sanh2019} V. Sanh, L. Debut, J. Chaumond, and T. Wolf, ``DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter,'' arXiv:1910.01108, 2019. \url{https://arxiv.org/abs/1910.01108}.
+\bibitem{torchvision} PyTorch, ``torchvision.models.resnet18: ResNet18\_Weights.IMAGENET1K\_V1,'' official model documentation, accessed November 2026. \url{https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html}.
+\bibitem{qcri} QCRI, ``CrisisMMD,'' pinned primary-dataset revision \texttt{10a5626ba112ab9c50369c473a2062bcf205d708}. \url{https://huggingface.co/datasets/QCRI/CrisisMMD}.
+\bibitem{mirror} pranitchawla, ``crisismmd-mteb,'' pinned mirror revision \texttt{a935fda3cee8a5250746a8d1d6278214d615cc89}. \url{https://huggingface.co/datasets/pranitchawla/crisismmd-mteb}.
+\bibitem{distilbert} Hugging Face, ``distilbert/distilbert-base-uncased,'' pinned model commit \texttt{12040accade4e8a0f71eabdb258fecc2e7e948be}. \url{https://huggingface.co/distilbert/distilbert-base-uncased}.
+\end{thebibliography}
+
+\appendix
+\section{Fifteen Held-Out Seed Results}
+\begin{table}[H]\centering\footnotesize
+\caption{Individual frozen-test metrics from \texttt{per\_seed\_metrics.csv}. Checkpoints were chosen exclusively using dev data.}\label{tab:seed}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Model&Seed&Test macro-F1&Accuracy (\%)\\\midrule
+Image-only &42&0.6267&71.29\\
+ &43&0.6064&70.66\\
+ &44&0.6050&70.98\\
+Text-only &42&0.6646&76.97\\
+ &43&0.6601&74.34\\
+ &44&0.6749&76.97\\
+Concatenation &42&0.7907&85.80\\
+ &43&0.8163&86.01\\
+ &44&0.7826&85.49\\
+Fixed gate &42&0.8029&86.12\\
+ &43&0.7833&85.38\\
+ &44&0.7747&85.17\\
+Learned gate &42&0.7973&85.91\\
+ &43&0.7967&85.91\\
+ &44&0.8017&85.70\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
